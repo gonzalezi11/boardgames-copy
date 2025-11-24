@@ -66,7 +66,7 @@ public class DiceView extends Application {
 		stage.show();
 	}
 	
-	
+	 // author : eva lesko
 	 private void styleButton(Button button, String color) {
 	        button.setFont(Font.font("Arial", FontWeight.BOLD, 16));
 	        button.setPrefWidth(250);
