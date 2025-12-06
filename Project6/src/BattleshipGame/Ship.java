@@ -1,3 +1,4 @@
+package BattleshipGame;
 public class Ship {
 
     // Fields 
