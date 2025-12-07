@@ -47,14 +47,10 @@ public class DiceController {
 			try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(saveFile))) {
 				Object object = in.readObject();
 				model = (DiceModel) object;
-			} catch (ClassNotFoundException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-				model = new DiceModel();
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-				model = new DiceModel();
+			} catch (ClassNotFoundException | IOException e) {
+			    e.printStackTrace();
+			    model = new DiceModel();
+			
 			}
 
 		} else {
