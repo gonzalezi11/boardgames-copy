@@ -8,6 +8,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import view.DiceView;
 
 public class Main extends Application {
     
@@ -20,7 +21,7 @@ public class Main extends Application {
     }
     
     String game1 = "Battle Ship";
-	String game2 = "Dice Game";
+	String game2 = "Street Craps";
 	String game3 = "Card Game";
     
     private void showHomeScreen() {
@@ -80,13 +81,16 @@ public class Main extends Application {
     }
     
     private void startGame2() {
+    	// need to add return to main menu logic to view
         System.out.println("Starting Game 2...");
-        // Create MVC components for Game 2
-        // Game2Model model = new Game2Model();
-        // Game2View view = new Game2View();
-        // Game2Controller controller = new Game2Controller(model, view, primaryStage, this::showHomeScreen);
+        DiceView view = new DiceView();
+        try {
+			view.start(primaryStage);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
         
-        showGamePlaceholder(game2);
     }
     
     private void startGame3() {
