@@ -1,3 +1,5 @@
+package Project6.src; // Main.java is in Project6/src
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -8,7 +10,9 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+
 import view.DiceView;
+import BattleshipGame.BattleShipView; // CRITICAL IMPORT 1: For the game view (Corrected: uses BattleShipView)
 
 public class Main extends Application {
     
@@ -69,31 +73,35 @@ public class Main extends Application {
         primaryStage.show();
     }
     
+    /**
+     * Launches the Battleship game using the BattleShipView class.
+     */
     private void startGame1() {
-        System.out.println("Starting Game 1...");
-        // Create MVC components for Game 1
-        // Game1Model model = new Game1Model();
-        // Game1View view = new Game1View();
-        // Game1Controller controller = new Game1Controller(model, view, primaryStage, this::showHomeScreen);
+        System.out.println("Starting Game 1 (Battle Ship)...");
+
+        // --- CORRECTED IMPLEMENTATION ---
+        // Variable type must match the instantiated object type (BattleShipView)
+        BattleShipView view = new BattleShipView(); 
         
-        // For now, show a placeholder
-        showGamePlaceholder(game1);
+        // NOTE: The createScene method must exist in BattleShipView with this signature:
+        // public Scene createScene(Stage primaryStage, Runnable goHome) 
+        Scene gameScene = view.createScene(primaryStage, this::showHomeScreen);
+        
+        primaryStage.setTitle(game1);
+        primaryStage.setScene(gameScene);
+        // ---------------------------------
     }
     
     private void startGame2() {
         DiceView view = new DiceView();
         Scene diceScene = view.createScene(this::showHomeScreen);
+        primaryStage.setTitle(game2);
         primaryStage.setScene(diceScene);
     }
 
     
     private void startGame3() {
         System.out.println("Starting Game 3...");
-        // Create MVC components for Game 3
-        // Game3Model model = new Game3Model();
-        // Game3View view = new Game3View();
-        // Game3Controller controller = new Game3Controller(model, view, primaryStage, this::showHomeScreen);
-        
         showGamePlaceholder(game3);
     }
     

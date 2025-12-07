@@ -1,4 +1,4 @@
-package BattleshipGame;
+package view; // <-- Package changed to 'view'
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -11,7 +11,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-public class BattleshipFX {
+import BattleshipGame.BattleShipBoard; // <-- Imports the board logic
+
+public class BattleShipView { // <-- Class name changed to BattleShipView
 
     private BattleShipBoard board;
     private Button[][] cells;
@@ -19,6 +21,7 @@ public class BattleshipFX {
 
     public Scene createScene(Stage primaryStage, Runnable goHome) {
 
+        // NOTE: This assumes BattleShipBoard.java is successfully compiled and available.
         board = new BattleShipBoard(10);
 
         BorderPane root = new BorderPane();
@@ -38,8 +41,9 @@ public class BattleshipFX {
         gridPane.setHgap(2);
         gridPane.setVgap(2);
         gridPane.setAlignment(Pos.CENTER);
-
-        int size = board.getSize();
+        
+        // This visualizes the 10x10 Battleship grid
+        int size = board.getSize(); 
         cells = new Button[size][size];
 
         for (int r = 0; r < size; r++) {
@@ -47,7 +51,7 @@ public class BattleshipFX {
                 Button b = new Button("");
                 b.setPrefSize(45, 45);
                 b.setFont(Font.font(14));
-                b.setDisable(true);
+                b.setDisable(true); // Disable until game starts
 
                 final int row = r;
                 final int col = c;
@@ -91,12 +95,15 @@ public class BattleshipFX {
         if (result == BattleShipBoard.ShotResult.HIT) {
             cells[row][col].setText("H");
             status.setText("Hit!");
+            cells[row][col].setStyle("-fx-background-color: orange;");
         } else if (result == BattleShipBoard.ShotResult.SUNK) {
             cells[row][col].setText("H");
             status.setText("Sunk!");
+            cells[row][col].setStyle("-fx-background-color: red;");
         } else if (result == BattleShipBoard.ShotResult.MISS) {
             cells[row][col].setText("M");
             status.setText("Miss.");
+            cells[row][col].setStyle("-fx-background-color: lightblue;");
         } else {
             status.setText("Already tried.");
             return;
