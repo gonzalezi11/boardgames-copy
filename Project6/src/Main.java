@@ -1,3 +1,4 @@
+import StreetCraps.DiceView;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -8,7 +9,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-import view.DiceView;
 
 public class Main extends Application {
     
@@ -71,21 +71,22 @@ public class Main extends Application {
     
     private void startGame1() {
         System.out.println("Starting Game 1...");
-        // Create MVC components for Game 1
-        // Game1Model model = new Game1Model();
-        // Game1View view = new Game1View();
-        // Game1Controller controller = new Game1Controller(model, view, primaryStage, this::showHomeScreen);
-        
-        // For now, show a placeholder
-        showGamePlaceholder(game1);
+
+        BattleshipGame.BattleshipFX bs = new BattleshipGame.BattleshipFX();
+        Scene battleshipScene = bs.createScene(primaryStage, this::showHomeScreen);
+
+        primaryStage.setTitle("Battle Ship");
+        primaryStage.setScene(battleshipScene);
     }
+
     
     private void startGame2() {
-    	// need to add return to main menu logic to view
         System.out.println("Starting Game 2...");
         DiceView view = new DiceView();
+        view.setGoHome(this::showHomeScreen);
         try {
 			view.start(primaryStage);
+			
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

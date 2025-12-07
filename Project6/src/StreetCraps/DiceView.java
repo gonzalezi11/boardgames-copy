@@ -1,4 +1,4 @@
-package view;
+package StreetCraps;
 
 
 import javafx.application.Application;
@@ -14,8 +14,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-import controller.DiceController;
-import model.DiceModel;
 
 import java.io.IOException;
 
@@ -36,10 +34,12 @@ public class DiceView extends Application {
 	private Button rollButton;
 	private Button newGameButton;
 	private Button menuButton;
+	
+	private Runnable goHome;
 
 	// dice characters
 	private static final String[] DICE_FACES = { "⚀", "⚁", "⚂", "⚃", "⚄", "⚅" };
-
+	
 	@Override
 	public void start(Stage stage) throws Exception {
 		gameController = new DiceController();
@@ -64,6 +64,10 @@ public class DiceView extends Application {
 		});
 
 		stage.show();
+	}
+	
+	public void setGoHome(Runnable goHome) {
+	    this.goHome = goHome;
 	}
 	
 	 // author : eva lesko
@@ -276,13 +280,26 @@ public class DiceView extends Application {
 		newGameButton.setDisable(true);
 	}
 	
-	// make handle menu 
 	private void handleMenu() {
-		System.exit(0);
+		try {
+			gameController.saveGame();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	    if (goHome != null) {
+	        goHome.run();
+	    } else {
+	        System.exit(0);
+	    }
 	}
 
 
 	public static void main(String[] args) {
 		launch(args);
 	}
+
+
+
+
 }

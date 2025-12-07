@@ -1,4 +1,4 @@
-package model;
+package StreetCraps;
 
 public class DiceModelTest {
 
