@@ -64,9 +64,9 @@ public class DiceController {
 		}
 	}
 	
-	 public void gameEnded() {
+	public void gameEnded() {
 	        deleteSave();
-	 }
+	}
 	
 	public boolean fileExists() {
 		return new File(saveFile).exists();

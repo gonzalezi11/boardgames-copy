@@ -81,17 +81,11 @@ public class Main extends Application {
     }
     
     private void startGame2() {
-    	// need to add return to main menu logic to view
-        System.out.println("Starting Game 2...");
         DiceView view = new DiceView();
-        try {
-			view.start(primaryStage);
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-        
+        Scene diceScene = view.createScene(this::showHomeScreen);
+        primaryStage.setScene(diceScene);
     }
+
     
     private void startGame3() {
         System.out.println("Starting Game 3...");
