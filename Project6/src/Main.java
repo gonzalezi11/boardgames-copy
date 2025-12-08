@@ -1,3 +1,4 @@
+import BlackJack.CardView;
 import StreetCraps.DiceView;
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -95,15 +96,12 @@ public class Main extends Application {
     }
     
     private void startGame3() {
-        System.out.println("Starting Game 3...");
-        // Create MVC components for Game 3
-        // Game3Model model = new Game3Model();
-        // Game3View view = new Game3View();
-        // Game3Controller controller = new Game3Controller(model, view, primaryStage, this::showHomeScreen);
-        
-        showGamePlaceholder(game3);
+        System.out.println("Starting Game 3 (Blackjack)...");
+        CardView view = new CardView();
+        Scene cardScene = view.createScene(this::showHomeScreen);
+        primaryStage.setTitle(game3);
+        primaryStage.setScene(cardScene);
     }
-    
     // Placeholder screen until you create your games
     private void showGamePlaceholder(String gameName) {
         Label label = new Label(gameName + " is loading...");
