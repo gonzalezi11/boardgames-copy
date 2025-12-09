@@ -3,6 +3,14 @@ package StreetCraps;
 import java.io.Serializable;
 import java.util.Random;
 
+
+/**
+ *  Dice class dice object for rolling, setting and getting a dices value.
+ *  
+ * @author Ignacio Gonzalez
+ */
+
+
 @SuppressWarnings("serial")
 public class Dice implements Serializable {
 	private int value;
