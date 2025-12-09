@@ -89,6 +89,7 @@ public class Main extends Application {
         System.out.println("Starting Game 1 (Battle Ship)...");
     }
 
+
     private void startGame2() {
         System.out.println("Starting Game 2 (Street Craps)...");
         
@@ -120,7 +121,10 @@ public class Main extends Application {
     private void startGame3() {
         System.out.println("Starting Game 3 (Blackjack)...");
         CardView view = new CardView();
-        Scene cardScene = view.createScene(this::showHomeScreen);
+        
+        // CardView's createScene takes a Runnable for the "Back" button
+        Scene cardScene = view.createScene(this::showHomeScreen); 
+        
         primaryStage.setTitle(game3);
         primaryStage.setScene(cardScene);
     }
