@@ -89,12 +89,7 @@ public class Main extends Application {
         System.out.println("Starting Game 1 (Battle Ship)...");
     }
 
-<<<<<<< HEAD
-=======
 
-
-    
->>>>>>> b9a3380dd9fb3881f5aba4e345253174514151a4
     private void startGame2() {
         System.out.println("Starting Game 2 (Street Craps)...");
         
@@ -126,11 +121,12 @@ public class Main extends Application {
     private void startGame3() {
         System.out.println("Starting Game 3 (Blackjack)...");
         CardView view = new CardView();
-        Scene cardScene = view.createScene(this::showHomeScreen);
+        
+        // CardView's createScene takes a Runnable for the "Back" button
+        Scene cardScene = view.createScene(this::showHomeScreen); 
+        
         primaryStage.setTitle(game3);
         primaryStage.setScene(cardScene);
-        System.out.println("Starting Game 3...");
-        showGamePlaceholder(game3);
     }
     // Placeholder screen until you create your games
     private void showGamePlaceholder(String gameName) {

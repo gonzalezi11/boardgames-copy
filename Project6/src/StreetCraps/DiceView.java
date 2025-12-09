@@ -140,11 +140,12 @@ public class DiceView extends Application {
 	    newGameButton = new Button("NEW GAME");
 	    styleButton(newGameButton, "#3498db");  
 	    newGameButton.setDisable(true);
-
+	    
+	    //edited the dimensions to make it more cohesive
 	    menuButton = new Button("MAIN MENU");
 	    styleButton(menuButton, "#95a5a6"); 
-	    menuButton.setPrefWidth(200);
-	    menuButton.setPrefHeight(45);
+	    menuButton.setPrefWidth(250);
+	    menuButton.setPrefHeight(60);
 	}
 
 	private VBox buildCenter() {
