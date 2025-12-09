@@ -1,7 +1,7 @@
 
 import BlackJack.CardView;
 import StreetCraps.DiceView;
-package Project6.src; // Main.java is in Project6/src
+import view.BattleShipView;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -14,8 +14,6 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-import view.DiceView;
-import BattleshipGame.BattleShipView; // CRITICAL IMPORT 1: For the game view (Corrected: uses BattleShipView)
 
 public class Main extends Application {
     
