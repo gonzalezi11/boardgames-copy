@@ -1,4 +1,3 @@
-```java
 package BlackJack;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -173,7 +172,7 @@ public class CardGameModel implements Serializable {
     }
     
     /**
-     * Dealer plays their hand so hits until 17 or higher
+     * Dealer plays their hand (hits until 17 or higher).
      * Ends the game and determines the winner.
      */
     private void playDealer() {
@@ -355,4 +354,3 @@ public class CardGameModel implements Serializable {
         return player2Done;
     }
 }
-```
