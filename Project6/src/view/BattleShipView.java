@@ -20,18 +20,53 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.scene.control.ToggleButton;
 
 import BattleshipGame.BattleShipBoard;
 import BattleshipGame.BattleShipGameState;
 
+/**
+ * View class for the Battleship game using JavaFX. Handles the UI components, and 
+ * talks to the BattleShipGameState for game logic.
+ */
+
 public class BattleShipView {
+	
+	private boolean placingShips = false;
+	private int[] shipLengths;
+	private int shipIndex = 0;
+	private boolean horizontal = true;
+
+	private int placementPlayer = 0;
+	private boolean[] playerPlaced = new boolean[] { false, false };
+
+	/** Background music player for this screen. */
 	private MediaPlayer bgm;
+	
+	 /** Holds the current game state. */
     private BattleShipGameState gameState;
+    
+    /**
+     * Buttons representing the opponent's board and the player's own board.
+     */
     private Button[][] opponentCells;
     private Button[][] ownCells;
+    
+    /**
+     * labels for displaying game status and turn information.
+     */
     private Label status;
+    
+    /** Label for displaying the current player's turn. */
     private Label turnLabel;
-
+    
+    /**
+	 * Creates and returns the main scene for the Battleship game.
+	 *
+	 * @param primaryStage The primary stage of the application.
+	 * @param goHome A Runnable to execute when returning to the home screen.
+	 * @return The constructed Scene for the Battleship game.
+	 */
     public Scene createScene(Stage primaryStage, Runnable goHome) {
 
         gameState = BattleShipGameState.load();
@@ -52,15 +87,27 @@ public class BattleShipView {
                 BackgroundPosition.CENTER,
                 bgsize
         );
+        
 
+        // Set background image
         root.setBackground(new Background(bgImage));
+        
+        // start background music
         startBgm();
+        
+        // Create buttons
+        ToggleButton orientationBtn = new ToggleButton("Horizontal");
         Button newGameBtn = new Button("New Game");
+        Button placeShipsBtn = new Button("Place Ships");
         Button saveBtn = new Button("Save Game");
         Button saveExitBtn = new Button("Save & Exit");
         Button exitBtn = new Button("Exit Without Saving");
         Button backBtn = new Button("Back");
-
+        
+        orientationBtn.setSelected(true);
+        horizontal = true;
+        
+        // Checks to see if there is a saved game
         status = new Label(gameState.hasSave()
                 ? "Loaded saved game."
                 : "Ready. Start a new game when you want.");
@@ -69,14 +116,28 @@ public class BattleShipView {
         turnLabel = new Label();
         turnLabel.setFont(Font.font(14));
 
-        Label colors = new Label("Legend: Blue = Water | Red = Hit | White = Miss");
+        Label colors = new Label("Legend: Blue = Water | Gray = Ship | Red = Hit | White = Miss");
+
         colors.setFont(Font.font(13));
 
-        HBox top = new HBox(12, newGameBtn, saveBtn, saveExitBtn, exitBtn, backBtn);
+        HBox top = new HBox(12, newGameBtn, placeShipsBtn, orientationBtn, saveBtn, saveExitBtn, exitBtn, backBtn);
+
         top.setAlignment(Pos.CENTER_LEFT);
         top.setPadding(new Insets(0, 0, 10, 0));
         root.setTop(top);
+        
+        newGameBtn.setOnAction(e -> {
+            gameState.newGame();
 
+            placementPlayer = 0;
+            playerPlaced[0] = false;
+            playerPlaced[1] = false;
+
+            beginPlacementPhase();
+            refreshBoards();
+        });
+
+        
         int size = gameState.getBoard(0).getSize();
         opponentCells = new Button[size][size];
         ownCells = new Button[size][size];
@@ -117,8 +178,13 @@ public class BattleShipView {
 
                 // Water default blue
                 b.setStyle("-fx-background-color: #4aa3ff; -fx-border-color: #000000; -fx-border-width: 1;");
+                
+                final int row = r;
+                final int col = c;
+                b.setOnAction(e -> handlePlaceShip(row, col));
 
-                b.setDisable(true);
+  
+
 
                 ownCells[r][c] = b;
                 ownGrid.add(b, c, r);
@@ -126,7 +192,7 @@ public class BattleShipView {
         }
 
         VBox center = new VBox(12, turnLabel, colors, new Label("Opponent Board"), opponentGrid,
-new Label("Your Board"), ownGrid,status);
+        		      new Label("Your Board"), ownGrid,status);
 
         center.setAlignment(Pos.CENTER);
         root.setCenter(center);
@@ -137,16 +203,23 @@ new Label("Your Board"), ownGrid,status);
         	    "-fx-padding: 16;"
         	);
 
-
-        newGameBtn.setOnAction(e -> {
-            gameState.newGame();
-            status.setText("Player 1 starts.");
-            refreshBoards();
+        orientationBtn.setOnAction(e -> {
+            horizontal = !horizontal;
+            orientationBtn.setText(horizontal ? "Horizontal" : "Vertical");
         });
 
         saveBtn.setOnAction(e -> {
             gameState.save();
             status.setText("Saved.");
+        });
+        
+        placeShipsBtn.setOnAction(e -> {
+            placementPlayer = 0;
+            playerPlaced[0] = false;
+            playerPlaced[1] = false;
+
+            beginPlacementPhase();
+            refreshBoards();
         });
 
         saveExitBtn.setOnAction(e -> {
@@ -163,12 +236,13 @@ new Label("Your Board"), ownGrid,status);
             stopBgm();
             goHome.run();
         });
-
+        
+        beginPlacementPhase();
         refreshBoards();
-
         return new Scene(root, 700, 850);
     }
     
+    /** Stops the background music if it is playing. */
     private void stopBgm() {
         if (bgm != null) {
             bgm.stop();
@@ -176,7 +250,66 @@ new Label("Your Board"), ownGrid,status);
             bgm = null;
         }
     }
+    
+    private void beginPlacementPhase() {
+        BattleShipBoard board = gameState.getBoard(placementPlayer);
 
+        board.clearBoard();
+        shipLengths = board.getDefaultShipLengths(); 
+
+        shipIndex = 0;
+        placingShips = true;
+
+        status.setText("Player " + (placementPlayer + 1) +
+                ": place ship of length " + shipLengths[shipIndex] +
+                " (" + (horizontal ? "Horizontal" : "Vertical") + ")");
+    }
+
+
+    private void handlePlaceShip(int row, int col) {
+        if (!placingShips || shipLengths == null) return;
+
+        BattleShipBoard board = gameState.getBoard(placementPlayer);
+        int length = shipLengths[shipIndex];
+
+        boolean placed = board.placeShip(row, col, length, horizontal);
+
+        if (!placed) {
+            status.setText("Invalid placement. Try again for length " + length + ".");
+            refreshBoards();
+            return;
+        }
+
+        shipIndex++;
+
+        if (shipIndex >= shipLengths.length) {
+            playerPlaced[placementPlayer] = true;
+
+            // If Player 1 just finished, move to Player 2 placement
+            if (placementPlayer == 0) {
+                placementPlayer = 1;
+                status.setText("Player 1 ships placed. Player 2, place your ships.");
+                beginPlacementPhase();
+                refreshBoards();
+                return;
+            }
+
+            // Player 2 finished -> start shooting phase
+            placingShips = false;
+            status.setText("All ships placed! Player 1 to shoot.");
+            refreshBoards();
+            return;
+        }
+
+        status.setText("Player " + (placementPlayer + 1) +
+                ": placed! Now place length " + shipLengths[shipIndex] +
+                " (" + (horizontal ? "Horizontal" : "Vertical") + ")");
+
+        refreshBoards();
+    }
+
+
+    /** Starts playing the background music in a loop. */
     private void startBgm() {
         if (bgm != null) return;
 
@@ -193,6 +326,12 @@ new Label("Your Board"), ownGrid,status);
         bgm.play();
     }
 
+    /**
+	 * Handles a shot fired at the specified row and column.
+	 *
+	 * @param row The row index of the shot.
+	 * @param col The column index of the shot.
+	 */
     private void handleShot(int row, int col) {
         int actingPlayer = gameState.getCurrentPlayer();
         BattleShipBoard.ShotResult result = gameState.fire(row, col);
@@ -201,8 +340,12 @@ new Label("Your Board"), ownGrid,status);
         refreshBoards();
     }
 
+    /**
+     * Refreshes the display of both the opponent's and the player's own boards.
+     */
     private void refreshBoards() {
-        int current = gameState.getCurrentPlayer();
+    	int current = placingShips ? placementPlayer : gameState.getCurrentPlayer();
+
         int opponent = (current + 1) % 2;
 
         BattleShipBoard targetBoard = gameState.getBoard(opponent);
@@ -210,9 +353,12 @@ new Label("Your Board"), ownGrid,status);
 
         if (gameState.isGameOver()) {
             turnLabel.setText("Game over");
+        } else if (placingShips) {
+            turnLabel.setText("Player " + (current + 1) + " placing ships");
         } else {
             turnLabel.setText("Player " + (current + 1) + " to shoot");
         }
+
 
         // Opponent board: hide ships, show only hits/misses with legend colors
         for (int r = 0; r < targetBoard.getSize(); r++) {
@@ -231,34 +377,51 @@ new Label("Your Board"), ownGrid,status);
                 } else {
                     button.setText("");
                     button.setStyle("-fx-background-color: #4aa3ff; -fx-border-color: #000000; -fx-border-width: 1;");
-                    button.setDisable(gameState.isGameOver());
+                    button.setDisable(gameState.isGameOver() || placingShips);
+
                 }
             }
         }
 
-        // Your board: show characters (you can color these too if you want)
+     // Your board: show ships + hits + misses with colors
         for (int r = 0; r < myBoard.getSize(); r++) {
             for (int c = 0; c < myBoard.getSize(); c++) {
                 char cell = myBoard.getCell(r, c);
                 Button button = ownCells[r][c];
 
+                button.setText("");
+
                 if (cell == 'H') {
-                    button.setText("H");
+                    // Hit = red
+                    button.setStyle("-fx-background-color: #ff0000; -fx-border-color: #000000; -fx-border-width: 1;");
                 } else if (cell == 'M') {
-                    button.setText("M");
+                    // Miss = white
+                    button.setStyle("-fx-background-color: #ffffff; -fx-border-color: #000000; -fx-border-width: 1;");
                 } else if (cell == 'S') {
-                    button.setText("S");
+                    // Ship = gray 
+                    button.setStyle("-fx-background-color: #808080; -fx-border-color: #000000; -fx-border-width: 1;");
                 } else {
-                    button.setText("");
+                    // Water = blue
+                    button.setStyle("-fx-background-color: #4aa3ff; -fx-border-color: #000000; -fx-border-width: 1;");
                 }
+
+                // Only clickable during placement
+                button.setDisable(!placingShips);
             }
         }
+
 
         if (gameState.isGameOver() && gameState.getWinner() != null) {
             status.setText("Player " + (gameState.getWinner() + 1) + " wins!");
         }
     }
 
+    /**
+	 * Updates the status based on the the shotResult.
+	 *
+	 * @param result The result of the shot.
+	 * @param actingPlayer The player who took the shot.
+	 */
     private void updateStatusAfterShot(BattleShipBoard.ShotResult result, int actingPlayer) {
         int nextPlayer = gameState.getCurrentPlayer();
 
