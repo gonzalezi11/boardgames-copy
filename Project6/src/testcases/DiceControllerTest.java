@@ -1,12 +1,9 @@
 package testcases;
-
+import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import org.junit.jupiter.api.Test;
-
-import StreetCraps.DiceController;
-import StreetCraps.DiceModel;
 
 public class DiceControllerTest {
 	DiceController controller = new DiceController();
@@ -138,7 +135,50 @@ public class DiceControllerTest {
 		assertFalse(controller.fileExists());
 	}
 	
+	
+	@Test
+	public void testIsMatchOver() {
+		 assertFalse(controller.isMatchOver());
+	}
+	
+	@Test
+    public void testGetWinner() {
+        assertEquals(0, controller.getMatchWinner());
+    }
+	
+	@Test
+	public void testSwitchPlayer() {
+		assertEquals(1, controller.getCurrentPlayer());
 
+		controller.switchPlayer();
+		assertEquals(2, controller.getCurrentPlayer());
+
+		controller.switchPlayer();
+		assertEquals(1, controller.getCurrentPlayer());
+	}
+
+	@Test
+	public void testNewMatch() {
+		controller.switchPlayer(); 
+
+		controller.newMatch();
+
+		assertEquals(1, controller.getCurrentPlayer());
+		assertEquals(0, controller.getPlayer1Wins());
+		assertEquals(0, controller.getPlayer2Wins());
+		assertEquals(DiceModel.COME_OUT, controller.getCurrentPhase());
+	}
+	@Test
+	public void testInitialPlayer() {
+		assertEquals(1, controller.getCurrentPlayer());
+	}
+
+	@Test
+	public void testScores() {
+		assertEquals(0, controller.getPlayer1Wins());
+		assertEquals(0, controller.getPlayer2Wins());
+
+	}
 
 
 }
