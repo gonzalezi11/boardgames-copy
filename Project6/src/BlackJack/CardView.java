@@ -1,5 +1,4 @@
 package BlackJack;
-
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -8,18 +7,58 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 
-// Multiplayer blackjack GUI - 2 players
+/**
+ * View class for the multiplayer Blackjack game with 2 players.
+ * Handles the GUI display and user interactions.
+ * @author Shri Karthikeyan
+ */
 public class CardView {
     
+    /**
+     * Controller that manages game logic and state.
+     */
     private CardController controller;
+    
+    /**
+     * Label displaying player 1's cards and total.
+     */
     private Label player1Label;
+    
+    /**
+     * Label displaying player 2's cards and total.
+     */
     private Label player2Label;
+    
+    /**
+     * Label displaying dealer's cards and total.
+     */
     private Label dealerLabel;
+    
+    /**
+     * Label showing game status and winner.
+     */
     private Label statusLabel;
+    
+    /**
+     * Label showing whose turn it is.
+     */
     private Label turnLabel;
+    
+    /**
+     * Button for taking another card.
+     */
     private Button hitButton;
+    
+    /**
+     * Button for ending current player's turn.
+     */
     private Button standButton;
     
+    /**
+     * Creates and returns the game scene.
+     * @param goHome callback to return to the main menu
+     * @return the game scene
+     */
     public Scene createScene(Runnable goHome) {
         
         controller = new CardController();
@@ -87,6 +126,10 @@ public class CardView {
         return new Scene(root, 600, 500);
     }
     
+    /**
+     * Updates all labels and buttons based on current game state.
+     * Shows/hides dealer cards, updates turn indicator, and displays winner.
+     */
     private void updateScreen() {
         CardGameModel model = controller.getModel();
         
