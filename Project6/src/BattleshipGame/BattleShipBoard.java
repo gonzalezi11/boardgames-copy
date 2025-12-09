@@ -1,14 +1,18 @@
 package BattleshipGame;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class BattleShipBoard {
+public class BattleShipBoard implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private static final int[] DEFAULT_SHIP_LENGTHS = {2, 3, 3, 4, 5};
 
     private final int size;
-    public final char[][] grid; // W water, S ship, H hit, M miss
-
+    private final char[][] grid; // W water, S ship, H hit, M miss
     private final List<Ship> ships = new ArrayList<>();
     private final Random rng = new Random();
 
@@ -26,6 +30,13 @@ public class BattleShipBoard {
         return size;
     }
 
+    public char getCell(int row, int col) {
+        if (!inBounds(row, col)) {
+            return 'W';
+        }
+        return grid[row][col];
+    }
+
     public List<Ship> getShips() {
         return ships;
     }
@@ -40,42 +51,18 @@ public class BattleShipBoard {
     }
 
     public boolean placeShip(Ship ship) {
+        // Validate spaces
         for (int i = 0; i < ship.getLength(); i++) {
-            int r;
-            int c;
+            int r = ship.isHorizontal() ? ship.getStartRow() : ship.getStartRow() + i;
+            int c = ship.isHorizontal() ? ship.getStartCol() + i : ship.getStartCol();
 
-            if (ship.isHorizontal()) {
-                r = ship.getStartRow();
-                c = ship.getStartCol() + i;
-            } else {
-                r = ship.getStartRow() + i;
-                c = ship.getStartCol();
-            }
-
-            if (r < 0 || r >= size || c < 0 || c >= size) {
-                return false;
-            }
-            if (grid[r][c] == 'S') {
+            if (!inBounds(r, c) || grid[r][c] == 'S') {
                 return false;
             }
         }
 
-        // place it
-        for (int i = 0; i < ship.getLength(); i++) {
-            int r;
-            int c;
-
-            if (ship.isHorizontal()) {
-                r = ship.getStartRow();
-                c = ship.getStartCol() + i;
-            } else {
-                r = ship.getStartRow() + i;
-                c = ship.getStartCol();
-            }
-
-            grid[r][c] = 'S';
-        }
-
+        // Place it
+        markShipOnBoard(ship);
         ships.add(ship);
         return true;
     }
@@ -83,32 +70,36 @@ public class BattleShipBoard {
     public void randomizeFleet() {
         clearBoard();
 
-        int[] lengths = {2, 3, 3, 4, 5};
-
-        for (int length : lengths) {
+        for (int length : DEFAULT_SHIP_LENGTHS) {
             boolean placed = false;
+            int tries = 0;
 
-            for (int tries = 0; tries < 200 && !placed; tries++) {
+            while (!placed && tries < 250) {
                 boolean horizontal = rng.nextBoolean();
 
-                int startRow;
-                int startCol;
+                int startRow = horizontal ? rng.nextInt(size) : rng.nextInt(size - length + 1);
+                int startCol = horizontal ? rng.nextInt(size - length + 1) : rng.nextInt(size);
 
-                if (horizontal) {
-                    startRow = rng.nextInt(size);
-                    startCol = rng.nextInt(size - length + 1);
-                } else {
-                    startRow = rng.nextInt(size - length + 1);
-                    startCol = rng.nextInt(size);
-                }
-
-                Ship ship = new Ship(startRow, startCol, length, horizontal);
-                placed = placeShip(ship);
+                placed = placeShip(new Ship(startRow, startCol, length, horizontal));
+                tries++;
             }
+
+        }
+    }
+
+    private void markShipOnBoard(Ship ship) {
+        for (int i = 0; i < ship.getLength(); i++) {
+            int r = ship.isHorizontal() ? ship.getStartRow() : ship.getStartRow() + i;
+            int c = ship.isHorizontal() ? ship.getStartCol() + i : ship.getStartCol();
+            grid[r][c] = 'S';
         }
     }
 
     public ShotResult shoot(int row, int col) {
+        if (!inBounds(row, col)) {
+            return ShotResult.ALREADY_TRIED;
+        }
+
         char cell = grid[row][col];
 
         if (cell == 'H' || cell == 'M') {
@@ -120,11 +111,7 @@ public class BattleShipBoard {
 
             for (Ship s : ships) {
                 if (s.registerHit(row, col)) {
-                    if (s.isSunk()) {
-                        return ShotResult.SUNK;
-                    } else {
-                        return ShotResult.HIT;
-                    }
+                    return s.isSunk() ? ShotResult.SUNK : ShotResult.HIT;
                 }
             }
 
@@ -142,6 +129,10 @@ public class BattleShipBoard {
             }
         }
         return true;
+    }
+
+    private boolean inBounds(int row, int col) {
+        return row >= 0 && row < size && col >= 0 && col < size;
     }
 
     public enum ShotResult {

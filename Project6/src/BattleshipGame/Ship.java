@@ -1,26 +1,25 @@
 package BattleshipGame;
-public class Ship {
 
-    // Fields 
-    private int startRow;       // top-most or left-most cell
-    private int startCol;
-    private int length;         // how many cells long the ship is
-    private boolean horizontal; // true = horizontal, false = vertical
+import java.io.Serializable;
 
-    // tracks which segments are hit: hits[i] = true means segment i is hit
-    private boolean[] hits;
+public class Ship implements Serializable {
 
-    // Constructor
+    private static final long serialVersionUID = 1L;
+
+    private final int startRow;
+    private final int startCol;
+    private final int length;
+    private final boolean horizontal;
+    private final boolean[] hits;
 
     public Ship(int startRow, int startCol, int length, boolean horizontal) {
         this.startRow = startRow;
         this.startCol = startCol;
         this.length = length;
         this.horizontal = horizontal;
-        this.hits = new boolean[length];  // all false at the start
+        this.hits = new boolean[length];
     }
 
-    // Getters 
     public int getStartRow() {
         return startRow;
     }
@@ -37,45 +36,31 @@ public class Ship {
         return horizontal;
     }
 
-
     public boolean occupies(int row, int col) {
         if (horizontal) {
-            // same row, column between startCol and startCol + length - 1
-            if (row != startRow) {
-                return false;
-            }
-            return col >= startCol && col < startCol + length;
+            return row == startRow && col >= startCol && col < startCol + length;
         } else {
-            // same column, row between startRow and startRow + length - 1
-            if (col != startCol) {
-                return false;
-            }
-            return row >= startRow && row < startRow + length;
+            return col == startCol && row >= startRow && row < startRow + length;
         }
     }
 
-
     public boolean registerHit(int row, int col) {
         if (!occupies(row, col)) {
-            return false;  // not this ship
+            return false;
         }
 
-        // Figure out which segment index this (row, col) corresponds to.
-        int index;
-        if (horizontal) {
-            index = col - startCol;
-        } else {
-            index = row - startRow;
+        int index = horizontal ? (col - startCol) : (row - startRow);
+        if (index < 0 || index >= hits.length) {
+            return false;
         }
 
-        // Mark that segment as hit.
         hits[index] = true;
         return true;
     }
 
     public boolean isSunk() {
-        for (int i = 0; i < hits.length; i++) {
-            if (!hits[i]) {
+        for (boolean hit : hits) {
+            if (!hit) {
                 return false;
             }
         }

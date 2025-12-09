@@ -8,114 +8,217 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 public class BattleshipFX {
 
-    private BattleShipBoard board;
-    private Button[][] cells;
+    private BattleShipGameState gameState;
+    private Button[][] opponentCells;
+    private Button[][] ownCells;
     private Label status;
+    private Label turnLabel;
+    
 
     public Scene createScene(Stage primaryStage, Runnable goHome) {
 
-        board = new BattleShipBoard(10);
+        gameState = BattleShipGameState.load();
 
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(12));
 
-        Button startBtn = new Button("Start Game");
+        Button newGameBtn = new Button("New Game");
+        Button saveBtn = new Button("Save Game");
+        Button saveExitBtn = new Button("Save & Exit");
+        Button exitBtn = new Button("Exit Without Saving");
         Button backBtn = new Button("Back");
-        status = new Label("Press Start Game.");
+
+        status = new Label(gameState.hasSave()
+                ? "Loaded saved game."
+                : "Ready. Start a new game when you want.");
         status.setFont(Font.font(14));
 
-        HBox top = new HBox(12, startBtn, backBtn, status);
+        turnLabel = new Label();
+        turnLabel.setFont(Font.font(14));
+        
+        Label colors = new Label("Legend: Blue = Water | Red = Hit | White = Miss");
+        colors.setFont(Font.font(13));
+
+        
+        HBox top = new HBox(12, newGameBtn, saveBtn, saveExitBtn, exitBtn, backBtn);
         top.setAlignment(Pos.CENTER_LEFT);
         top.setPadding(new Insets(0, 0, 10, 0));
         root.setTop(top);
+        
+       
 
-        GridPane gridPane = new GridPane();
-        gridPane.setHgap(2);
-        gridPane.setVgap(2);
-        gridPane.setAlignment(Pos.CENTER);
+        int size = gameState.getBoard(0).getSize();
+        opponentCells = new Button[size][size];
+        ownCells = new Button[size][size];
 
-        int size = board.getSize();
-        cells = new Button[size][size];
+        GridPane opponentGrid = new GridPane();
+        opponentGrid.setHgap(2);
+        opponentGrid.setVgap(2);
+        opponentGrid.setAlignment(Pos.CENTER);
 
         for (int r = 0; r < size; r++) {
             for (int c = 0; c < size; c++) {
                 Button b = new Button("");
-                b.setPrefSize(45, 45);
+                b.setPrefSize(40, 40);
                 b.setFont(Font.font(14));
-                b.setDisable(true);
-
+                // change water to blue 
+                b.setStyle("-fx-background-color: #4aa3ff; -fx-border-color: #1f5fa8; -fx-border-width: 1;");
+                
                 final int row = r;
                 final int col = c;
-
                 b.setOnAction(e -> handleShot(row, col));
 
-                cells[r][c] = b;
-                gridPane.add(b, c, r);
+                opponentCells[r][c] = b;
+                opponentGrid.add(b, c, r);
             }
         }
 
-        root.setCenter(gridPane);
+        GridPane ownGrid = new GridPane();
+        ownGrid.setHgap(2);
+        ownGrid.setVgap(2);
+        ownGrid.setAlignment(Pos.CENTER);
 
-        startBtn.setOnAction(e -> {
-            board.randomizeFleet();
-            resetGrid();
-            status.setText("Game start");
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                Button b = new Button("");
+                b.setPrefSize(40, 40);
+                b.setFont(Font.font(14));
+                // change water to blue
+                b.setStyle("-fx-background-color: #4aa3ff; -fx-border-color: #1f5fa8; -fx-border-width: 1;");
+                
+                b.setDisable(true);
+
+                ownCells[r][c] = b;
+                ownGrid.add(b, c, r);
+            }
+        }
+
+        VBox center = new VBox(12, turnLabel, colors, new Label("Opponent Board"), opponentGrid,
+new Label("Your Board"), ownGrid, status);
+
+        center.setAlignment(Pos.CENTER);
+
+        root.setCenter(center);
+
+        newGameBtn.setOnAction(e -> {
+            gameState.newGame();
+            status.setText("Player 1 starts.");
+            refreshBoards();
         });
 
-        backBtn.setOnAction(e -> {
+        saveBtn.setOnAction(e -> {
+            gameState.save();
+            status.setText("Saved.");
+        });
+
+        saveExitBtn.setOnAction(e -> {
+            gameState.save();
             goHome.run();
         });
 
-        Scene scene = new Scene(root, 600, 650);
-        return scene;
-    }
+        exitBtn.setOnAction(e -> {
+            gameState.deleteSave();
+            goHome.run();
+        });
 
-    private void resetGrid() {
-        int size = board.getSize();
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                cells[r][c].setText("");
-                cells[r][c].setDisable(false);
-            }
-        }
+        backBtn.setOnAction(e -> goHome.run());
+
+        refreshBoards();
+
+        return new Scene(root, 700, 850);
     }
 
     private void handleShot(int row, int col) {
-        BattleShipBoard.ShotResult result = board.shoot(row, col);
+        int actingPlayer = gameState.getCurrentPlayer();
+        BattleShipBoard.ShotResult result = gameState.fire(row, col);
 
-        if (result == BattleShipBoard.ShotResult.HIT) {
-            cells[row][col].setText("H");
-            status.setText("Hit!");
-        } else if (result == BattleShipBoard.ShotResult.SUNK) {
-            cells[row][col].setText("H");
-            status.setText("Sunk!");
-        } else if (result == BattleShipBoard.ShotResult.MISS) {
-            cells[row][col].setText("M");
-            status.setText("Miss.");
+        updateStatusAfterShot(result, actingPlayer);
+        refreshBoards();
+    }
+
+    private void refreshBoards() {
+        int current = gameState.getCurrentPlayer();
+        int opponent = (current + 1) % 2;
+
+        BattleShipBoard targetBoard = gameState.getBoard(opponent);
+        BattleShipBoard myBoard = gameState.getBoard(current);
+
+        if (gameState.isGameOver()) {
+            turnLabel.setText("Game over");
         } else {
-            status.setText("Already tried.");
-            return;
+            turnLabel.setText("Player " + (current + 1) + " to shoot");
         }
 
-        cells[row][col].setDisable(true);
+     // Opponent board: hide ships, show only H/M (colors)
+        for (int r = 0; r < targetBoard.getSize(); r++) {
+            for (int c = 0; c < targetBoard.getSize(); c++) {
+                char cell = targetBoard.getCell(r, c);
+                Button button = opponentCells[r][c];
 
-        if (board.allSunk()) {
-            status.setText("You win!");
-            disableAll();
+                if (cell == 'H') {
+                    button.setText(""); // or "H" if you want
+                    button.setStyle("-fx-background-color: #ff4c4c; -fx-border-color: #000000; -fx-border-width: 1;");
+                    button.setDisable(true);
+                } else if (cell == 'M') {
+                    button.setText(""); // or "M"
+                    button.setStyle("-fx-background-color: #ffffff; -fx-border-color: #000000; -fx-border-width: 1;");
+                    button.setDisable(true);
+                } else {
+                    button.setText("");
+                    button.setStyle("-fx-background-color: #4aa3ff; -fx-border-color: #000000; -fx-border-width: 1;");
+                    button.setDisable(gameState.isGameOver());
+                }
+            }
+        }
+
+
+        // Your board: show everything
+        for (int r = 0; r < myBoard.getSize(); r++) {
+            for (int c = 0; c < myBoard.getSize(); c++) {
+                char cell = myBoard.getCell(r, c);
+                Button button = ownCells[r][c];
+
+                if (cell == 'H') {
+                    button.setText("H");
+                } else if (cell == 'M') {
+                    button.setText("M");
+                } else if (cell == 'S') {
+                    button.setText("S");
+                } else {
+                    button.setText("");
+                }
+            }
+        }
+
+        if (gameState.isGameOver() && gameState.getWinner() != null) {
+            status.setText("Player " + (gameState.getWinner() + 1) + " wins!");
         }
     }
 
-    private void disableAll() {
-        int size = board.getSize();
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                cells[r][c].setDisable(true);
-            }
+    private void updateStatusAfterShot(BattleShipBoard.ShotResult result, int actingPlayer) {
+        int nextPlayer = gameState.getCurrentPlayer();
+
+        switch (result) {
+            case HIT:
+                status.setText("Hit! Next: Player " + (nextPlayer + 1));
+                break;
+            case SUNK:
+                status.setText("Sunk! Next: Player " + (nextPlayer + 1));
+                break;
+            case MISS:
+                status.setText("Miss. Next: Player " + (nextPlayer + 1));
+                break;
+            case ALREADY_TRIED:
+                status.setText("Already tried. Player " + (actingPlayer + 1) + ", pick a new spot.");
+                break;
+            default:
+                status.setText("");
         }
     }
 }
