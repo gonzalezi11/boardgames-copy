@@ -1,4 +1,3 @@
-
 import BlackJack.CardView;
 import StreetCraps.DiceView;
 import view.BattleShipView;
@@ -15,23 +14,42 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 /**
- * Main file which runs all the code for this group project
+ * Main file which runs all the code for this group project.
+ * This class extends {@link javafx.application.Application} and serves as the entry point
+ * for the JavaFX Game Collection application, providing a home screen to launch different games.
  * @author Eva Lesko
  */
 public class Main extends Application {
     
+    /**
+     * The primary stage for this application, onto which the application scene is set.
+     */
     private Stage primaryStage;
     
+    /**
+     * The main entry point for all JavaFX applications.
+     * The start method is called after the init method has returned, and after the system is ready for the application to begin running.
+     *
+     * @param primaryStage the primary stage for this application, onto which the application scene can be set.
+     * Applications may create other stages, if needed, but they will not be primary stages.
+     */
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         showHomeScreen();
     }
     
+    /**
+     * The names of all three games:
+     */
     String game1 = "Battle Ship";
 	String game2 = "Street Craps";
 	String game3 = "Card Game";
     
+    /**
+     * Configures and displays the home screen of the Game Collection application.
+     * This screen contains buttons to launch each of the three available games.
+     */
     private void showHomeScreen() {
     	
         // Create title label
@@ -78,10 +96,10 @@ public class Main extends Application {
     }
     
     /**
-     * Launches the Battleship game using the BattleShipView class.
+     * Launches the Battleship game using the {@link view.BattleShipView} class.
+     * It sets the game's scene on the primary stage and provides a callback to return to the home screen.
      */
     private void startGame1() {
-        System.out.println("Starting Game 1...");
 
         BattleShipView bs = new BattleShipView();
         Scene battleshipScene = bs.createScene(primaryStage, this::showHomeScreen);
@@ -91,16 +109,20 @@ public class Main extends Application {
 
     }
 
-
+    /**
+     * Launches the Street Craps game using the {@link StreetCraps.DiceView} class.
+     * It instantiates the view, sets the home screen callback, and calls the view's start method
+     * to set the game's scene on the primary stage.
+     */
     private void startGame2() {        
-        // 1. Create the DiceView instance
+        // Create the DiceView instance
         DiceView view = new DiceView();
         
-        // 2. Set the callback for the "Main Menu" button inside DiceView
+        // Set the callback for the "Main Menu" button inside DiceView
         view.setGoHome(this::showHomeScreen);
         
         try {
-            // 3. Launch the DiceView application on the main Stage.
+            // Launch the DiceView application on the main Stage.
             // This call will execute the DiceView's start(Stage) method, 
             // which creates and sets its own scene on the primaryStage.
             view.start(primaryStage);
@@ -111,15 +133,17 @@ public class Main extends Application {
             return; // Stop execution if the game fails to launch
         }
         
-        // 4. Set the title (DiceView may overwrite it, but it's good practice)
+        // Set the title 
         primaryStage.setTitle(game2);
         
         
     }
 
-    
+    /**
+     * Launches the Card Game (Blackjack) using the {@link BlackJack.CardView} class.
+     * It creates the game's scene with a callback to return to the home screen and sets it on the primary stage.
+     */
     private void startGame3() {
-        System.out.println("Starting Game 3 (Blackjack)...");
         CardView view = new CardView();
         
         // CardView's createScene takes a Runnable for the "Back" button
@@ -128,9 +152,14 @@ public class Main extends Application {
         primaryStage.setTitle(game3);
         primaryStage.setScene(cardScene);
     }
-    
 
-    // Helper method to style buttons
+    /**
+     * Applies a specific visual style to a given JavaFX {@link javafx.scene.control.Button}.
+     * This includes setting font, size, background color, text color, radius, and hover effects.
+     *
+     * @param button the {@link javafx.scene.control.Button} to be styled.
+     * @param color the base hexadecimal color code (e.g., "#3498db") for the button's background.
+     */
     private void styleButton(Button button, String color) {
         button.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         button.setPrefWidth(250);
@@ -161,6 +190,13 @@ public class Main extends Application {
         );
     }
     
+    /**
+     * The main method is ignored in correctly configured JavaFX applications.
+     * The {@code launch} method is inherited from {@link javafx.application.Application} and is
+     * the standard way to launch a JavaFX application.
+     *
+     * @param args the command line arguments
+     */
     public static void main(String[] args) {
         launch(args);
     }
