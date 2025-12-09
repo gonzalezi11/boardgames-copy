@@ -101,7 +101,7 @@ public class DiceView extends Application {
 	        );
 	    }
 
-
+	
 	private void initializeComponents() {
 	    // dice labels
 	    die1Label = new Label(DICE_FACES[0]);

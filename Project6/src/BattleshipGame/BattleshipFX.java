@@ -163,7 +163,7 @@ new Label("Your Board"), ownGrid, status);
 
                 if (cell == 'H') {
                     button.setText(""); // or "H" if you want
-                    button.setStyle("-fx-background-color: #ff4c4c; -fx-border-color: #000000; -fx-border-width: 1;");
+                    button.setStyle("-fx-background-color: #ff0000; -fx-border-color: #000000; -fx-border-width: 1;");
                     button.setDisable(true);
                 } else if (cell == 'M') {
                     button.setText(""); // or "M"

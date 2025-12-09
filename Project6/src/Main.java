@@ -100,22 +100,31 @@ public class Main extends Application {
         // ---------------------------------
     }
 
-    
     private void startGame2() {
-        System.out.println("Starting Game 2...");
-        DiceView view = new DiceView();
-        view.setGoHome(this::showHomeScreen);
-        try {
-			view.start(primaryStage);
-			
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+        System.out.println("Starting Game 2 (Street Craps)...");
         
-        Scene diceScene = view.createScene(this::showHomeScreen);
+        // 1. Create the DiceView instance
+        DiceView view = new DiceView();
+        
+        // 2. Set the callback for the "Main Menu" button inside DiceView
+        view.setGoHome(this::showHomeScreen);
+        
+        try {
+            // 3. Launch the DiceView application on the main Stage.
+            // This call will execute the DiceView's start(Stage) method, 
+            // which creates and sets its own scene on the primaryStage.
+            view.start(primaryStage);
+            
+        } catch (Exception e) {
+            System.err.println("Failed to start DiceView:");
+            e.printStackTrace();
+            return; // Stop execution if the game fails to launch
+        }
+        
+        // 4. Set the title (DiceView may overwrite it, but it's good practice)
         primaryStage.setTitle(game2);
-        primaryStage.setScene(diceScene);
+        
+        
     }
 
     
@@ -146,7 +155,6 @@ public class Main extends Application {
         primaryStage.setScene(scene);
         return;
     }
-    
     // Helper method to style buttons
     private void styleButton(Button button, String color) {
         button.setFont(Font.font("Arial", FontWeight.BOLD, 16));
