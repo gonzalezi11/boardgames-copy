@@ -8,6 +8,14 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
+/**
+ * DiceController class acts as an in between for the Model and the view
+ * of the Street Craps game. It saves and loads games into a file, and deletes file
+ * when game ends. The controller uses all game logic from the model while managing the game.
+ * 
+ * @author Ignacio Gonzalez
+ */
+
 public class DiceController {
 	private final String saveFile = "craps_save.dat";
 	private DiceModel model;
@@ -101,6 +109,37 @@ public class DiceController {
 
 	public int getResult() {
 		return model.getResult();
+	}
+	
+	public void newMatch() {
+		model.newMatch();
+		deleteSave();
+	}
+	
+	public void switchPlayer() {
+		model.switchPlayer();
+	}
+	
+	public int getCurrentPlayer() {
+		return model.getCurrentPlayer();
+	}
+	
+	public int getPlayer1Wins() {
+		return model.getPlayer1Wins();
+	}
+	
+
+	public int getPlayer2Wins() {
+		return model.getPlayer2Wins();
+	}
+	
+
+	public boolean isMatchOver() {
+		return model.isMatchOver();
+	}
+
+	public int getMatchWinner() {
+		return model.getWinner();
 	}
 
 }
