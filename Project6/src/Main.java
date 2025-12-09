@@ -1,5 +1,8 @@
+
 import BlackJack.CardView;
 import StreetCraps.DiceView;
+package Project6.src; // Main.java is in Project6/src
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -10,6 +13,9 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+
+import view.DiceView;
+import BattleshipGame.BattleShipView; // CRITICAL IMPORT 1: For the game view (Corrected: uses BattleShipView)
 
 public class Main extends Application {
     
@@ -70,6 +76,9 @@ public class Main extends Application {
         primaryStage.show();
     }
     
+    /**
+     * Launches the Battleship game using the BattleShipView class.
+     */
     private void startGame1() {
         System.out.println("Starting Game 1...");
 
@@ -78,6 +87,19 @@ public class Main extends Application {
 
         primaryStage.setTitle("Battle Ship");
         primaryStage.setScene(battleshipScene);
+        System.out.println("Starting Game 1 (Battle Ship)...");
+
+        // --- CORRECTED IMPLEMENTATION ---
+        // Variable type must match the instantiated object type (BattleShipView)
+        BattleShipView view = new BattleShipView(); 
+        
+        // NOTE: The createScene method must exist in BattleShipView with this signature:
+        // public Scene createScene(Stage primaryStage, Runnable goHome) 
+        Scene gameScene = view.createScene(primaryStage, this::showHomeScreen);
+        
+        primaryStage.setTitle(game1);
+        primaryStage.setScene(gameScene);
+        // ---------------------------------
     }
 
     
@@ -93,7 +115,11 @@ public class Main extends Application {
 			e.printStackTrace();
 		}
         
+        Scene diceScene = view.createScene(this::showHomeScreen);
+        primaryStage.setTitle(game2);
+        primaryStage.setScene(diceScene);
     }
+
     
     private void startGame3() {
         System.out.println("Starting Game 3 (Blackjack)...");
@@ -101,6 +127,8 @@ public class Main extends Application {
         Scene cardScene = view.createScene(this::showHomeScreen);
         primaryStage.setTitle(game3);
         primaryStage.setScene(cardScene);
+        System.out.println("Starting Game 3...");
+        showGamePlaceholder(game3);
     }
     // Placeholder screen until you create your games
     private void showGamePlaceholder(String gameName) {
