@@ -1,22 +1,64 @@
+```java
 package BlackJack;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Random;
 
-// Multiplayer blackjack game - 2 players vs dealer
+/**
+ * Model for a multiplayer Blackjack game with 2 players versus a dealer.
+ * Handles game logic, card dealing, and determining winners.
+ * @author Shri Karthikeyan
+ */
 public class CardGameModel implements Serializable {
     
+    /**
+     * Cards held by player 1.
+     */
     private ArrayList<Integer> player1Cards;
+    
+    /**
+     * Cards held by player 2.
+     */
     private ArrayList<Integer> player2Cards;
+    
+    /**
+     * Cards held by the dealer.
+     */
     private ArrayList<Integer> dealerCards;
+    
+    /**
+     * Whether the game has ended.
+     */
     private boolean gameOver;
+    
+    /**
+     * The winner of the game (player1, player2, dealer, or tie).
+     */
     private String winner;
-    private int currentPlayer; // 1 or 2
+    
+    /**
+     * The current player's turn (1 or 2).
+     */
+    private int currentPlayer;
+    
+    /**
+     * Whether player 1 has finished their turn.
+     */
     private boolean player1Done;
+    
+    /**
+     * Whether player 2 has finished their turn.
+     */
     private boolean player2Done;
+    
+    /**
+     * Random number generator for dealing cards.
+     */
     private Random random;
     
+    /**
+     * Creates a new card game model with empty hands.
+     */
     public CardGameModel() {
         player1Cards = new ArrayList<>();
         player2Cards = new ArrayList<>();
@@ -29,7 +71,10 @@ public class CardGameModel implements Serializable {
         player2Done = false;
     }
     
-    // start new game
+    /**
+     * Starts a new game by clearing all hands and dealing 2 cards to each player.
+     * Checks for immediate blackjack wins.
+     */
     public void newGame() {
         player1Cards.clear();
         player2Cards.clear();
@@ -68,7 +113,11 @@ public class CardGameModel implements Serializable {
         }
     }
     
-    // get a random card (1-13)
+    /**
+     * Gets a random card value between 1-13.
+     * Face cards (J, Q, K) are worth 10.
+     * @return a card value
+     */
     private int getRandomCard() {
         int card = random.nextInt(13) + 1;
         if (card > 10) {
@@ -77,7 +126,10 @@ public class CardGameModel implements Serializable {
         return card;
     }
     
-    // current player takes a card
+    /**
+     * Current player takes another card.
+     * Checks for bust and switches turns if needed.
+     */
     public void hit() {
         if (gameOver) {
             return;
@@ -99,7 +151,10 @@ public class CardGameModel implements Serializable {
         }
     }
     
-    // current player stands
+    /**
+     * Current player ends their turn.
+     * Switches to the other player or starts the dealer's turn.
+     */
     public void stand() {
         if (gameOver) {
             return;
@@ -117,7 +172,10 @@ public class CardGameModel implements Serializable {
         }
     }
     
-    // dealer plays
+    /**
+     * Dealer plays their hand so hits until 17 or higher
+     * Ends the game and determines the winner.
+     */
     private void playDealer() {
         while (calculateTotal(dealerCards) < 17) {
             dealerCards.add(getRandomCard());
@@ -126,7 +184,10 @@ public class CardGameModel implements Serializable {
         findWinner();
     }
     
-    // find winner
+    /**
+     * Determines the winner by comparing all player totals.
+     * Sets the winner variable to player1, player2, dealer, or tie.
+     */
     private void findWinner() {
         int p1 = calculateTotal(player1Cards);
         int p2 = calculateTotal(player2Cards);
@@ -176,7 +237,12 @@ public class CardGameModel implements Serializable {
         }
     }
     
-    // add up card values
+    /**
+     * Calculates the total value of a hand of cards.
+     * Aces are worth 11 unless that would cause a bust, then they're worth 1.
+     * @param cards the hand to calculate
+     * @return the total value
+     */
     private int calculateTotal(ArrayList<Integer> cards) {
         int total = 0;
         int aces = 0;
@@ -201,47 +267,92 @@ public class CardGameModel implements Serializable {
         return total;
     }
     
+    /**
+     * Gets player 1's cards.
+     * @return list of player 1's card values
+     */
     public ArrayList<Integer> getPlayer1Cards() {
         return player1Cards;
     }
     
+    /**
+     * Gets player 2's cards.
+     * @return list of player 2's card values
+     */
     public ArrayList<Integer> getPlayer2Cards() {
         return player2Cards;
     }
     
+    /**
+     * Gets the dealer's cards.
+     * @return list of dealer's card values
+     */
     public ArrayList<Integer> getDealerCards() {
         return dealerCards;
     }
     
+    /**
+     * Gets player 1's hand total.
+     * @return player 1's total value
+     */
     public int getPlayer1Value() {
         return calculateTotal(player1Cards);
     }
     
+    /**
+     * Gets player 2's hand total.
+     * @return player 2's total value
+     */
     public int getPlayer2Value() {
         return calculateTotal(player2Cards);
     }
     
+    /**
+     * Gets the dealer's hand total.
+     * @return dealer's total value
+     */
     public int getDealerValue() {
         return calculateTotal(dealerCards);
     }
     
+    /**
+     * Checks if the game is over.
+     * @return true if game has ended
+     */
     public boolean isGameOver() {
         return gameOver;
     }
     
+    /**
+     * Gets the winner of the game.
+     * @return winner (player1, player2, dealer, or tie)
+     */
     public String getWinner() {
         return winner;
     }
     
+    /**
+     * Gets whose turn it is.
+     * @return current player (1 or 2)
+     */
     public int getCurrentPlayer() {
         return currentPlayer;
     }
     
+    /**
+     * Checks if player 1 has finished their turn.
+     * @return true if player 1 is done
+     */
     public boolean isPlayer1Done() {
         return player1Done;
     }
     
+    /**
+     * Checks if player 2 has finished their turn.
+     * @return true if player 2 is done
+     */
     public boolean isPlayer2Done() {
         return player2Done;
     }
 }
+```
