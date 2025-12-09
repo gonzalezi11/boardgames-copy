@@ -1,10 +1,12 @@
-package StreetCraps;
+package testcases;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
+
+import StreetCraps.DiceModel;
 
 public class DiceModelTest {
 	DiceModel model = new DiceModel();
