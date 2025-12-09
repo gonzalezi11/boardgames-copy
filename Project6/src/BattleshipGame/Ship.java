@@ -2,6 +2,10 @@ package BattleshipGame;
 
 import java.io.Serializable;
 
+/**
+ * Represents a ship in the Battleship game.
+ * @author Caden Kim 
+ */
 public class Ship implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -19,7 +23,8 @@ public class Ship implements Serializable {
         this.horizontal = horizontal;
         this.hits = new boolean[length];
     }
-
+    
+    // Getters
     public int getStartRow() {
         return startRow;
     }
@@ -35,7 +40,9 @@ public class Ship implements Serializable {
     public boolean isHorizontal() {
         return horizontal;
     }
-
+    
+    /*Checks if the ship occupies the given cell.
+	 */
     public boolean occupies(int row, int col) {
         if (horizontal) {
             return row == startRow && col >= startCol && col < startCol + length;
@@ -43,7 +50,10 @@ public class Ship implements Serializable {
             return col == startCol && row >= startRow && row < startRow + length;
         }
     }
-
+    
+    /* Registers a hit on the ship at the given cell.
+     * Returns true if the hit was successful, false otherwise.
+     */
     public boolean registerHit(int row, int col) {
         if (!occupies(row, col)) {
             return false;
@@ -57,7 +67,10 @@ public class Ship implements Serializable {
         hits[index] = true;
         return true;
     }
-
+    
+    /* Checks if the ship is sunk 
+	 * Returns true if sunk, false otherwise.
+	 */
     public boolean isSunk() {
         for (boolean hit : hits) {
             if (!hit) {

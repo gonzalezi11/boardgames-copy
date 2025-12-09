@@ -80,26 +80,21 @@ public class Main extends Application {
     private void startGame1() {
         System.out.println("Starting Game 1...");
 
-        BattleshipGame.BattleshipFX bs = new BattleshipGame.BattleshipFX();
+        BattleShipView bs = new BattleShipView();
         Scene battleshipScene = bs.createScene(primaryStage, this::showHomeScreen);
 
         primaryStage.setTitle("Battle Ship");
         primaryStage.setScene(battleshipScene);
-        System.out.println("Starting Game 1 (Battle Ship)...");
 
-        // --- CORRECTED IMPLEMENTATION ---
-        // Variable type must match the instantiated object type (BattleShipView)
-        BattleShipView view = new BattleShipView(); 
-        
-        // NOTE: The createScene method must exist in BattleShipView with this signature:
-        // public Scene createScene(Stage primaryStage, Runnable goHome) 
-        Scene gameScene = view.createScene(primaryStage, this::showHomeScreen);
-        
-        primaryStage.setTitle(game1);
-        primaryStage.setScene(gameScene);
-        // ---------------------------------
+        System.out.println("Starting Game 1 (Battle Ship)...");
     }
 
+<<<<<<< HEAD
+=======
+
+
+    
+>>>>>>> b9a3380dd9fb3881f5aba4e345253174514151a4
     private void startGame2() {
         System.out.println("Starting Game 2 (Street Craps)...");
         
