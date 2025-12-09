@@ -14,7 +14,10 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-
+/**
+ * Main file which runs all the code for this group project
+ * @author Eva Lesko
+ */
 public class Main extends Application {
     
     private Stage primaryStage;
@@ -86,13 +89,10 @@ public class Main extends Application {
         primaryStage.setTitle("Battle Ship");
         primaryStage.setScene(battleshipScene);
 
-        System.out.println("Starting Game 1 (Battle Ship)...");
     }
 
 
-    private void startGame2() {
-        System.out.println("Starting Game 2 (Street Craps)...");
-        
+    private void startGame2() {        
         // 1. Create the DiceView instance
         DiceView view = new DiceView();
         
@@ -129,24 +129,7 @@ public class Main extends Application {
         primaryStage.setScene(cardScene);
     }
     
-    // Placeholder screen until you create your games
-    private void showGamePlaceholder(String gameName) {
-        Label label = new Label(gameName + " is loading...");
-        label.setFont(Font.font("Arial", FontWeight.BOLD, 24));
-        
-        Button backButton = new Button("Back to Home");
-        styleButton(backButton, "#95a5a6");
-        backButton.setOnAction(e -> showHomeScreen());
-        
-        VBox layout = new VBox(30);
-        layout.setAlignment(Pos.CENTER);
-        layout.setPadding(new Insets(50));
-        layout.getChildren().addAll(label, backButton);
-        
-        Scene scene = new Scene(layout, 600, 500);
-        primaryStage.setScene(scene);
-        return;
-    }
+
     // Helper method to style buttons
     private void styleButton(Button button, String color) {
         button.setFont(Font.font("Arial", FontWeight.BOLD, 16));
