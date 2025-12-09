@@ -60,7 +60,7 @@ public class BattleShipBoard implements Serializable {
     }
     
     /**
-     * Convenience method to create and place a ship using raw parameters.
+     * method to create and place a ship 
      *
      * @param startRow starting row
      * @param startCol starting column
@@ -75,7 +75,7 @@ public class BattleShipBoard implements Serializable {
     /**
      * Places an entire fleet onto the board.
      * If any ship fails to place, the board is restored to empty
-     * (so you don't end up with a half-placed fleet).
+     * (so you don't end up with a half placed fleet).
      *
      * @param fleet list of ships to place
      * @return true if all ships were placed, false otherwise
@@ -94,7 +94,7 @@ public class BattleShipBoard implements Serializable {
     }
 
     /**
-     * Places the default Battleship fleet using the standard lengths.
+     * Places the default Battleship fleet .
      * The caller provides one placement per default ship length.
      *
      * @param placements a list of Ship objects matching the default lengths

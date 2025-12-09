@@ -68,7 +68,7 @@ public class Ship implements Serializable {
         return true;
     }
     
-    /* Checks if the ship is sunk (all parts hit).
+    /* Checks if the ship is sunk 
 	 * Returns true if sunk, false otherwise.
 	 */
     public boolean isSunk() {
