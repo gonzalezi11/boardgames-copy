@@ -1,9 +1,12 @@
-package StreetCraps;
+package testcases;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import org.junit.jupiter.api.Test;
+
+import StreetCraps.DiceController;
+import StreetCraps.DiceModel;
 
 public class DiceControllerTest {
 	DiceController controller = new DiceController();
